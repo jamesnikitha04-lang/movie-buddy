@@ -1,0 +1,12 @@
+{
+  "input_path": "C:\\Users\\SKC\\movie-buddy\\data\\processed\\titles_cleaned.jsonl",
+  "output_chunks_jsonl": "C:\\Users\\SKC\\movie-buddy\\data\\processed\\title_chunks.jsonl",
+  "total_chunks": 3000,
+  "word_count_min": 29,
+  "word_count_median": 97.0,
+  "word_count_p95": 155,
+  "word_count_max": 246,
+  "char_count_min": 233,
+  "char_count_max": 1541,
+  "chunks_over_300_words": 0
+}

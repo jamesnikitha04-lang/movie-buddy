@@ -1,0 +1,33 @@
+{
+  "source_path": "C:\\Users\\SKC\\movie-buddy\\data\\movie_buddy_starter_3000.xlsx",
+  "source_format": "tsv",
+  "loaded_sheets": [
+    "Titles"
+  ],
+  "missing_expected_sheets": [
+    "Where to watch",
+    "Data dictionary",
+    "Sources and credits"
+  ],
+  "raw_title_rows": 3000,
+  "cleaned_title_rows": 3000,
+  "unknown_certificates": 1226,
+  "free_to_watch_count": 710,
+  "type_counts": {
+    "Movie": 2477,
+    "Series": 523
+  },
+  "language_counts": {
+    "English": 1100,
+    "Hindi": 450,
+    "Tamil": 250,
+    "Telugu": 250,
+    "Malayalam": 250,
+    "Kannada": 250,
+    "Korean": 200,
+    "Japanese": 120,
+    "Spanish": 80,
+    "French": 50
+  },
+  "output_jsonl": "C:\\Users\\SKC\\movie-buddy\\data\\processed\\titles_cleaned.jsonl"
+}

@@ -1,0 +1,8 @@
+openpyxl
+fastembed
+chromadb
+groq
+python-dotenv
+fastapi
+uvicorn
+pytest
