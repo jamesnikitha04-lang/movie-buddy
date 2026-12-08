@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import threading
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -19,8 +20,30 @@ from src.phase6_guardrails import check_input_guardrail, check_output_guardrail
 
 
 UI_INDEX_PATH = ROOT_DIR / "UI" / "index.html"
-CHROMA_DIR = ROOT_DIR / "data" / "chroma"
+CHROMA_DIR = Path(os.environ.get("CHROMA_DIR", str(ROOT_DIR / "data" / "chroma")))
 CHUNKS_PATH = ROOT_DIR / "data" / "processed" / "title_chunks.jsonl"
+
+_MODEL_LOCK = threading.Lock()
+_EMBEDDER: Any | None = None
+_CHROMA_CLIENT: Any | None = None
+
+
+def _get_lazy_backends() -> tuple[Any | None, Any | None]:
+    """Load FastEmbed and ChromaDB once on the first request (keeps Render startup fast & <512 MB)."""
+    global _EMBEDDER, _CHROMA_CLIENT
+    if _EMBEDDER is not None and _CHROMA_CLIENT is not None:
+        return _EMBEDDER, _CHROMA_CLIENT
+    with _MODEL_LOCK:
+        if _EMBEDDER is None and _CHROMA_CLIENT is None and CHROMA_DIR.exists():
+            try:
+                import chromadb
+                from src.phase3_ingest import MODEL_NAME, create_embedder
+
+                _EMBEDDER = create_embedder(os.environ.get("EMBEDDING_MODEL", MODEL_NAME))
+                _CHROMA_CLIENT = chromadb.PersistentClient(path=str(CHROMA_DIR))
+            except Exception:
+                _EMBEDDER, _CHROMA_CLIENT = None, None
+    return _EMBEDDER, _CHROMA_CLIENT
 
 
 def _format_length(item: dict[str, Any]) -> str:
@@ -83,11 +106,14 @@ def handle_recommend(query: str) -> dict[str, Any]:
             "relax_suggestions": [],
         }
 
+    embedder, client = _get_lazy_backends()
     res = retrieve_titles(
         query,
         chroma_dir=CHROMA_DIR,
         chunks_jsonl_path=CHUNKS_PATH,
         n_results=5,
+        embedder=embedder,
+        client=client,
     )
     if res["count"] == 0:
         return {
@@ -163,10 +189,10 @@ class MovieBuddyHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    host = os.environ.get("HOST", "127.0.0.1")
+    host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "8888"))
     server = ThreadingHTTPServer((host, port), MovieBuddyHandler)
-    print(f"Movie Buddy server listening on http://{host}:{port}")
+    print(f"Movie Buddy server listening on http://{host}:{port}", flush=True)
     server.serve_forever()
 
 
